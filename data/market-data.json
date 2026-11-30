@@ -1,0 +1,103 @@
+{
+  "as_of": "2026-10-31",
+  "release": "Cotality Home Value Index — November 2026 release",
+  "status_note": "Prototype populated from figures supplied in the brief. Figures marked verified have been cross-checked against accessible primary sources; all other figures remain user-supplied pending source reconciliation.",
+  "markets": {
+    "Sydney": {
+      "label": "Sydney",
+      "peak_month": "February 2026",
+      "fall_from_peak": -10.1,
+      "monthly": -1.6,
+      "quarterly": -4.7,
+      "annual": -9.4,
+      "median_dwelling": 1178959,
+      "median_house": 1661167,
+      "house_annual": -10.8,
+      "unit_annual": -5.6,
+      "sales_yoy": -30,
+      "auction_clearance": 43.6,
+      "auction_note": "Preliminary; Cotality, weekend 28–29 November 2026",
+      "rent_house": 835,
+      "rent_house_qoq": -0.6,
+      "rent_unit": 780,
+      "vacancy": 1.2
+    },
+    "Brisbane (Greater Brisbane)": {
+      "label": "Brisbane (Greater Brisbane)",
+      "peak_month": "May 2026",
+      "fall_from_peak": -8.3,
+      "monthly": -2.0,
+      "quarterly": -6.1,
+      "annual": 0.4,
+      "median_dwelling": 1018401,
+      "median_house": 1111530,
+      "median_unit": 811084,
+      "house_annual": -0.2,
+      "unit_annual": 3.4,
+      "sales_yoy": -29,
+      "auction_clearance": 21,
+      "auction_note": "Approximate; My Housing Market, week to 28 November 2026",
+      "rent_growth_annual": 7.2,
+      "vacancy": 0.9
+    },
+    "National": {
+      "label": "National",
+      "peak_month": "March 2026",
+      "fall_from_peak": -6.7,
+      "monthly": -1.2
+    }
+  },
+  "logans": {
+    "logan_house": 950000,
+    "logan_unit": 680000,
+    "logan_house_rent": 650,
+    "bethania_range": [
+      780000,
+      800000
+    ],
+    "edens_landing": 855000
+  },
+  "rates": {
+    "cash_rate": 4.85,
+    "effective_date": "2026-11-03",
+    "next_meeting": "2026-12-08"
+  },
+  "sources": [
+    {
+      "name": "Cotality Home Value Index — November 2026 PDF",
+      "url": "https://discover.cotality.com/hubfs/COTALITY%20HVI%20NOV%202026%20FINAL.pdf",
+      "covers": "October 2026 Sydney, Brisbane, national index results and median dwelling values",
+      "status": "Verified for headline HVI figures"
+    },
+    {
+      "name": "Domain Rental Report — September 2026",
+      "url": "https://www.domain.com.au/research/rental-report/september-2026/",
+      "covers": "Sydney median asking rents and September vacancy rate",
+      "status": "Verified"
+    },
+    {
+      "name": "Domain House Price Report — September 2026",
+      "url": "https://www.domain.com.au/research/house-price-report/september-2026/",
+      "covers": "Sydney median house and unit prices",
+      "status": "Verified; note report's annual/peak comparisons differ from some supplied narrative figures"
+    },
+    {
+      "name": "RBA Monetary Policy Decision — 3 November 2026",
+      "url": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
+      "covers": "Cash rate target of 4.85%",
+      "status": "Verified"
+    },
+    {
+      "name": "SQM Research weekly asking rents",
+      "url": "https://sqmresearch.com.au/",
+      "covers": "Sydney asking rent averages and vacancy indicators",
+      "status": "User-supplied figures; verify exact archived week"
+    },
+    {
+      "name": "My Housing Market",
+      "url": "https://www.myhousingmarket.com.au/",
+      "covers": "Brisbane auction clearance result",
+      "status": "User-supplied figure; verify exact weekly result"
+    }
+  ]
+}
