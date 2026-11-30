@@ -1,0 +1,116 @@
+
+name: Update RBA cash rate
+
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-cash-rate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get dashboard files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install requirements
+        run: pip install requests beautifulsoup4
+
+      - name: Update cash rate from RBA
+        run: |
+          python - <<'PY'
+          import json
+          import requests
+          from bs4 import BeautifulSoup
+          from datetime import datetime, date
+          from zoneinfo import ZoneInfo
+
+          url = "https://www.rba.gov.au/statistics/cash-rate/"
+          response = requests.get(url, timeout=30)
+          response.raise_for_status()
+
+          soup = BeautifulSoup(response.text, "html.parser")
+          latest = None
+
+          for table in soup.find_all("table"):
+              rows = table.find_all("tr")
+              if not rows:
+                  continue
+
+              headers = [cell.get_text(" ", strip=True).lower()
+                         for cell in rows[0].find_all(["th", "td"])]
+
+              if not any("effective date" in h for h in headers):
+                  continue
+              if not any("cash rate target" in h for h in headers):
+                  continue
+
+              date_col = next(i for i, h in enumerate(headers)
+                              if "effective date" in h)
+              rate_col = next(i for i, h in enumerate(headers)
+                              if "cash rate target" in h)
+
+              for row in rows[1:]:
+                  cells = [c.get_text(" ", strip=True)
+                           for c in row.find_all(["th", "td"])]
+                  if len(cells) <= max(date_col, rate_col):
+                      continue
+                  try:
+                      effective = datetime.strptime(
+                          cells[date_col], "%d %b %Y"
+                      ).date()
+                      rate = float(cells[rate_col].replace("%", "").strip())
+                  except (ValueError, IndexError):
+                      continue
+
+                  if effective <= date.today():
+                      if latest is None or effective > latest[0]:
+                          latest = (effective, rate)
+
+          if latest is None:
+              raise RuntimeError("Could not find a valid current RBA cash rate.")
+
+          effective, rate = latest
+          path = "data/market-data.json"
+
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          old_rate = data["rates"]["cash_rate"]
+          old_date = data["rates"]["effective_date"]
+
+          data["rates"]["cash_rate"] = rate
+          data["rates"]["effective_date"] = effective.isoformat()
+          data["rates"]["last_checked"] = datetime.now(
+              ZoneInfo("Australia/Sydney")
+          ).isoformat()
+          data["rates"]["source"] = url
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+
+          print(f"RBA rate: {old_rate}% -> {rate}%")
+          print(f"Effective date: {old_date} -> {effective.isoformat()}")
+          PY
+
+      - name: Save changes if needed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market-data.json
+          if git diff --cached --quiet; then
+            echo "No changes to save."
+          else
+            git commit -m "Update RBA cash rate"
+            git push
+          fi
