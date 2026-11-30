@@ -1,26 +1,16 @@
 # Sydney vs Brisbane Property Market Dashboard
 
-Responsive, dependency-free HTML dashboard prototype.
+Responsive, dependency-free dashboard. The dashboard reads its displayed figures from `data/market-data.json` when the page loads; figures are no longer hard-coded into the HTML.
 
-## Run locally
-Open `index.html` in a modern browser. The prototype is static and uses no build step or external JavaScript libraries.
+## Repository structure
+- `index.html` — dashboard interface, display logic and CSV export.
+- `data/market-data.json` — structured dataset used by the dashboard.
 
-## Deploy with GitHub Pages
-1. Create a new GitHub repository.
-2. Upload `index.html` and the `data/` folder.
-3. In repository Settings → Pages, select the deployment branch and `/ (root)`.
-4. Save and wait for GitHub Pages to publish the site.
+## GitHub Pages
+Keep `index.html` in the repository root and upload the `data` folder alongside it. In Settings → Pages, select branch `main` and folder `/(root)`.
 
-## Data handling
-- The dashboard is initially populated from the user's supplied figures.
-- Headline Cotality HVI values, Domain Sydney rent figures, and the RBA cash rate have been cross-checked against the linked sources.
-- Auction results, some Logan/suburb figures, forecasts, SQM figures and historical/stratified metrics remain pending exact-source reconciliation.
-- Do not interpret the dashboard as investment advice.
-- `data/market-data.json` is the structured source dataset for future updates.
+## Updating figures
+Edit `data/market-data.json` and commit the change. The dashboard fetches the JSON file on page load. Keep the existing field names and JSON structure intact.
 
-## Next development steps
-- Add monthly history datasets and interactive date-range controls.
-- Add exact source-page references and publication timestamps for every metric.
-- Add suburb-level historical series for Bethania and Edens Landing.
-- Add automated data validation and an audit report.
-- Add a ChatGPT app/connector integration if the user wants live data and in-chat actions.
+## Data limitations
+The dataset preserves the figures supplied in the original brief. The original project marked headline Cotality HVI values, Domain Sydney rent figures and the RBA cash rate as verified. Auction, Logan/suburb, forecast, SQM and some other measures remain pending exact-source reconciliation. Source status is not an independent audit. This dashboard is a research aid, not investment advice.

@@ -1,262 +1,97 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sydney vs Brisbane | Property Market Dashboard</title>
-<meta name="description" content="Interactive comparison of Sydney and Greater Brisbane property markets, rents, auctions and Logan suburbs.">
+<meta name="description" content="Interactive Sydney and Greater Brisbane property market dashboard">
 <style>
-:root{--ink:#17212b;--muted:#667481;--line:#e4e9ed;--paper:#f5f7f8;--white:#fff;--blue:#235d83;--blue2:#dceaf2;--red:#a84a46;--redbg:#f8e9e7;--green:#26765d;--greenbg:#e4f2ec;--gold:#8a6a2c;--goldbg:#f6f0df;--radius:16px;--shadow:0 8px 28px rgba(22,38,52,.06)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#142b3b;color:#fff;padding:30px max(22px,calc((100vw - 1180px)/2)) 26px}
-.kicker{text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:#a9c5d5;font-weight:700}
-h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:8px 0 10px;letter-spacing:-.035em}
-.sub{color:#d4e0e7;max-width:760px;margin:0}
-.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:#c3d4dd}
-.meta span{border:1px solid #476071;border-radius:999px;padding:5px 10px}
-main{max-width:1180px;margin:24px auto;padding:0 18px 60px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-button,select{font:inherit}
-.tab,.action{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
-.tab[aria-selected=true]{background:#18384d;color:#fff;border-color:#18384d}
-.action{font-size:13px}
-button:focus-visible,select:focus-visible{outline:3px solid #83b6d1;outline-offset:2px}
-.view{display:none}.view.active{display:block}
-.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow);min-width:0}
-.card h2,.card h3{margin:0 0 12px;letter-spacing:-.02em}.card h2{font-size:19px}.card h3{font-size:15px}
-.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
-.metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.metric{font-size:clamp(30px,4vw,42px);letter-spacing:-.05em;line-height:1.1;font-weight:750;margin:12px 0 4px}
-.negative{color:var(--red)}.positive{color:var(--green)}
-.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:#edf1f3;color:#52616c}
-.pill.red{background:var(--redbg);color:var(--red)}.pill.green{background:var(--greenbg);color:var(--green)}.pill.gold{background:var(--goldbg);color:var(--gold)}
-.statline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.statline:last-child{border:0}
-.statline strong{font-variant-numeric:tabular-nums;text-align:right}
-.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}
-.section-title h2{font-size:21px;margin:0;letter-spacing:-.03em}
-.chart-wrap{margin-top:14px}.bar-row{display:grid;grid-template-columns:155px 1fr 62px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
-.track{height:13px;background:#edf1f3;border-radius:99px;overflow:hidden;position:relative}
-.bar{height:100%;border-radius:99px;background:var(--blue)}.bar.red{background:var(--red)}.bar.green{background:var(--green)}
-.value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.comparison{display:grid;grid-template-columns:180px 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.comparison>div{padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px}
-.comparison .head{background:#f0f4f6;font-weight:700}.comparison .label{color:var(--muted);font-weight:600}
-.note{border-left:3px solid #a9c5d5;background:#f2f7fa;padding:12px 14px;border-radius:0 10px 10px 0;color:#425461;font-size:13px;margin-top:14px}
-.warning{border-left-color:#c29b4d;background:#fbf7ed}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:650px;background:#fff;font-size:13px}
-th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{background:#f0f4f6;color:#455560;position:sticky;top:0}td:first-child,th:first-child{position:sticky;left:0;background:#f8fafb;z-index:1;font-weight:650}
-tbody tr:last-child td{border-bottom:0}
-.source-list{display:grid;gap:10px}.source{padding:12px 0;border-bottom:1px solid var(--line)}.source:last-child{border:0}.source a{color:var(--blue);font-weight:650;text-decoration:none}.source a:hover{text-decoration:underline}
-.badge{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--green)}
-.badge.pending{color:var(--gold)}
-select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:white;color:var(--ink)}
-footer{max-width:1180px;margin:auto;padding:0 18px 30px;color:var(--muted);font-size:12px}
-@media(max-width:760px){main{margin:16px auto}.two,.three{grid-template-columns:1fr}.bar-row{grid-template-columns:118px 1fr 55px;gap:8px}.comparison{grid-template-columns:125px 1fr 1fr}.comparison>div{padding:9px 8px;font-size:12px}.metric{font-size:34px}.card{padding:16px}}
-@media(max-width:420px){.bar-row{grid-template-columns:98px 1fr 48px;font-size:11px}.comparison{grid-template-columns:105px 1fr 1fr}.comparison>div{font-size:11px;padding:8px 6px}}
-</style>
-</head>
-<body>
-<header>
-  <div class="kicker">Australian residential property · Market monitor</div>
-  <h1>Sydney vs Brisbane<br>House Prices</h1>
-  <p class="sub">A side-by-side view of dwelling values, rents, auctions and local Logan conditions — with source dates kept visible.</p>
-  <div class="meta"><span>Data to 31 October 2026</span><span>Cotality HVI · November 2026</span><span>Greater Brisbane definition</span></div>
-</header>
-<main>
-  <div class="toolbar">
-    <nav class="tabs" aria-label="Dashboard sections">
-      <button class="tab" aria-selected="true" data-view="overview">Overview</button>
-      <button class="tab" aria-selected="false" data-view="values">Values</button>
-      <button class="tab" aria-selected="false" data-view="rentals">Rents</button>
-      <button class="tab" aria-selected="false" data-view="local">Logan & suburbs</button>
-      <button class="tab" aria-selected="false" data-view="outlook">Outlook & sources</button>
-    </nav>
-    <div><button class="action" id="export">Export comparison CSV ↓</button> <button class="action" id="reset">Reset view</button></div>
-  </div>
+:root{--ink:#17212b;--muted:#667481;--line:#e4e9ed;--paper:#f5f7f8;--blue:#235d83;--red:#a84a46;--green:#26765d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#142b3b;color:white;padding:28px max(18px,calc((100vw - 1100px)/2))}.kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#a9c5d5;font-weight:700}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:8px 0}.sub{color:#d4e0e7;margin:0}.meta{font-size:12px;color:#c3d4dd;margin-top:14px}
+main{max-width:1100px;margin:22px auto;padding:0 16px 50px}.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;border-radius:99px;padding:9px 13px;color:var(--ink)}
+.tab[aria-selected=true]{background:#18384d;color:white;border-color:#18384d}.action{font-size:13px}
+.view{display:none;margin-top:16px}.view.active{display:block}.grid{display:grid;gap:13px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0;box-shadow:0 7px 24px #1626380d}
+h2,h3{margin:0 0 12px}h2{font-size:19px}h3{font-size:15px}.metric{font-size:clamp(30px,4vw,41px);font-weight:750;letter-spacing:-.05em;line-height:1.1;margin:10px 0 4px}
+.muted,.small{color:var(--muted)}.small{font-size:12px}.negative{color:var(--red)}.positive{color:var(--green)}
+.statline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.statline:last-child{border:0}.statline strong{text-align:right;font-variant-numeric:tabular-nums}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:24px 0 10px}.section-title h2{margin:0;font-size:21px}
+.note{margin-top:13px;background:#f2f7fa;border-left:3px solid #8eafc2;padding:11px 13px;border-radius:0 9px 9px 0;font-size:13px}.warning{background:#fbf7ed;border-color:#c29b4d}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{background:#f0f4f6}
+.bar-row{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:13px 0;font-size:13px}.track{height:13px;background:#edf1f3;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--red);border-radius:99px}
+.source{padding:11px 0;border-bottom:1px solid var(--line)}.source:last-child{border:0}.source a{color:var(--blue);font-weight:650;text-decoration:none}.source a:hover{text-decoration:underline}
+footer{max-width:1100px;margin:auto;padding:0 16px 28px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.two,.three{grid-template-columns:1fr}.bar-row{grid-template-columns:105px 1fr 52px;gap:7px}.card{padding:15px}}
+</style></head><body>
+<header><div class="kicker">Australian residential property · Market monitor</div><h1>Sydney vs Brisbane<br>Property Market</h1>
+<p class="sub">Values, rents, Logan suburbs and investment-market context.</p><div class="meta">Data cut-off: 31 October 2026 · Cotality HVI November 2026 · Greater Brisbane</div></header>
+<main><div class="toolbar"><nav class="tabs" aria-label="Dashboard sections">
+<button class="tab" aria-selected="true" data-view="overview">Overview</button><button class="tab" aria-selected="false" data-view="values">Values</button><button class="tab" aria-selected="false" data-view="rents">Rents</button><button class="tab" aria-selected="false" data-view="local">Logan & suburbs</button><button class="tab" aria-selected="false" data-view="sources">Outlook & sources</button>
+</nav><div><button class="action" id="export">Export CSV ↓</button> <button class="action" id="reset">Reset view</button></div></div>
 
-  <section class="view active" id="overview">
-    <div class="grid two">
-      <article class="card">
-        <div class="metric-head"><h2>Sydney</h2><span class="pill red">Down from peak</span></div>
-        <div class="metric negative">−10.1%</div>
-        <div class="muted">Fall from February 2026 peak</div>
-        <div class="statline"><span>October change</span><strong class="negative">−1.6%</strong></div>
-        <div class="statline"><span>3 months</span><strong class="negative">−4.7%</strong></div>
-        <div class="statline"><span>12 months</span><strong class="negative">−9.4%</strong></div>
-        <div class="statline"><span>Median dwelling value</span><strong>$1,178,959</strong></div>
-      </article>
-      <article class="card">
-        <div class="metric-head"><h2>Brisbane (Greater Brisbane)</h2><span class="pill red">Down from peak</span></div>
-        <div class="metric negative">−8.3%</div>
-        <div class="muted">Fall from May 2026 peak</div>
-        <div class="statline"><span>October change</span><strong class="negative">−2.0%</strong></div>
-        <div class="statline"><span>3 months</span><strong class="negative">−6.1%</strong></div>
-        <div class="statline"><span>12 months</span><strong class="positive">+0.4%</strong></div>
-        <div class="statline"><span>Median dwelling value</span><strong>$1,018,401</strong></div>
-      </article>
-    </div>
-    <div class="section-title"><h2>Headline comparison</h2><span class="small">Cotality HVI · 31 October 2026</span></div>
-    <div class="card">
-      <div class="comparison" role="table" aria-label="Sydney and Brisbane comparison">
-        <div class="head">Measure</div><div class="head">Sydney</div><div class="head">Greater Brisbane</div>
-        <div class="label">Peak month</div><div>February 2026</div><div>May 2026</div>
-        <div class="label">Fall from peak</div><div class="negative">−10.1%</div><div class="negative">−8.3%</div>
-        <div class="label">October (1 month)</div><div>−1.6%</div><div class="negative">−2.0%</div>
-        <div class="label">3-month change</div><div>−4.7%</div><div class="negative">−6.1%</div>
-        <div class="label">12-month change</div><div class="negative">−9.4%</div><div class="positive">+0.4%</div>
-        <div class="label">Median dwelling</div><div>$1,178,959</div><div>$1,018,401</div>
-        <div class="label">Sales vs year ago</div><div>−30%</div><div>−29%</div>
-      </div>
-      <div class="note">Brisbane means Cotality's Brisbane (Greater Brisbane) measure. It includes Logan City, so Bethania and Edens Landing sit within the regional comparison. Confirm geographic coverage against the dataset metadata before using suburb-level conclusions.</div>
-    </div>
-    <div class="section-title"><h2>Fall from peak</h2><span class="small">Peak to 31 October 2026</span></div>
-    <div class="card">
-      <div id="peak-chart" class="chart-wrap" aria-label="Peak decline chart"></div>
-      <div class="small">National shown for reference. Percentages are supplied in the brief; the national peak-to-current calculation remains pending independent reconciliation.</div>
-    </div>
-  </section>
+<section class="view active" id="overview"><div class="grid two">
+<article class="card"><h2>Sydney</h2><div class="metric negative" id="syd-peak">—</div><div class="muted">Fall from <span id="syd-peak-month">peak</span></div>
+<div class="statline"><span>October change</span><strong id="syd-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="syd-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="syd-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="syd-median">—</strong></div></article>
+<article class="card"><h2>Greater Brisbane</h2><div class="metric negative" id="bne-peak">—</div><div class="muted">Fall from <span id="bne-peak-month">peak</span></div>
+<div class="statline"><span>October change</span><strong id="bne-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="bne-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="bne-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="bne-median">—</strong></div></article></div>
+<div class="section-title"><h2>Headline comparison</h2><span class="small" id="dataset-date">Loading dataset…</span></div>
+<article class="card table-wrap"><table><thead><tr><th>Measure</th><th>Sydney</th><th>Greater Brisbane</th></tr></thead><tbody>
+<tr><td>Peak month</td><td id="syd-peak-table">—</td><td id="bne-peak-table">—</td></tr><tr><td>Fall from peak</td><td id="syd-fall-table">—</td><td id="bne-fall-table">—</td></tr><tr><td>Annual change</td><td id="syd-year-table">—</td><td id="bne-year-table">—</td></tr><tr><td>Sales vs year ago</td><td id="syd-sales">—</td><td id="bne-sales">—</td></tr></tbody></table>
+<div class="note">Greater Brisbane includes Logan City. Suburb-level figures use different dates and sources.</div></article>
+<div class="section-title"><h2>Fall from peak</h2></div><article class="card" id="peak-chart">Loading chart…</article></section>
 
-  <section class="view" id="values">
-    <div class="section-title"><h2>Dwelling values</h2><span class="small">Cotality HVI unless stated</span></div>
-    <div class="grid two">
-      <article class="card"><h2>Sydney — houses vs units</h2>
-        <div class="statline"><span>House value change · 12 months</span><strong class="negative">−10.8%</strong></div>
-        <div class="statline"><span>Unit value change · 12 months</span><strong class="negative">−5.6%</strong></div>
-        <div class="statline"><span>Median house value · Domain</span><strong>$1,661,167</strong></div>
-        <p class="small">Domain's September-quarter report uses a separate median-price series, not the Cotality hedonic index.</p>
-      </article>
-      <article class="card"><h2>Greater Brisbane — houses vs units</h2>
-        <div class="statline"><span>House value change · 12 months</span><strong class="negative">−0.2%</strong></div>
-        <div class="statline"><span>Unit value change · 12 months</span><strong class="positive">+3.4%</strong></div>
-        <div class="statline"><span>Median house value</span><strong>$1,111,530</strong></div>
-        <div class="statline"><span>Median unit value</span><strong>$811,084</strong></div>
-      </article>
-    </div>
-    <div class="section-title"><h2>Historical context & market direction</h2></div>
-    <div class="grid two">
-      <article class="card"><h3>Sydney historical drawdowns</h3>
-        <div class="statline"><span>Current downturn from Feb 2026 peak</span><strong class="negative">−10.1%</strong></div>
-        <div class="statline"><span>2022–23 downturn (to bottom)</span><strong>−13.8%</strong></div>
-        <div class="statline"><span>2017–19 downturn (record drop)</span><strong>−14.9%</strong></div>
-        <div class="statline"><span>Values vs October 2021</span><strong>−1.5%</strong></div>
-      </article>
-      <article class="card"><h3>Sydney by value tier · 3 months</h3>
-        <div class="statline"><span>Top quarter</span><strong class="negative">−5.2%</strong></div>
-        <div class="statline"><span>Middle 50%</span><strong class="negative">−4.6%</strong></div>
-        <div class="statline"><span>Bottom quarter</span><strong class="negative">−2.5%</strong></div>
-        <p class="small">Stratified HVI values supplied in the brief; check the November chart-pack page and definitions before publication.</p>
-      </article>
-    </div>
-    <div class="note warning"><strong>Series distinction:</strong> Cotality's hedonic dwelling-value index and Domain's median sale-price series are not interchangeable. The dashboard keeps the provider label beside each measure.</div>
-  </section>
+<section class="view" id="values"><div class="grid two">
+<article class="card"><h2>Sydney houses vs units</h2><div class="statline"><span>House change · 12 months</span><strong id="syd-house-change">—</strong></div><div class="statline"><span>Unit change · 12 months</span><strong id="syd-unit-change">—</strong></div><div class="statline"><span>Median house value</span><strong id="syd-house-median">—</strong></div></article>
+<article class="card"><h2>Greater Brisbane houses vs units</h2><div class="statline"><span>House change · 12 months</span><strong id="bne-house-change">—</strong></div><div class="statline"><span>Unit change · 12 months</span><strong id="bne-unit-change">—</strong></div><div class="statline"><span>Median house</span><strong id="bne-house-median">—</strong></div><div class="statline"><span>Median unit</span><strong id="bne-unit-median">—</strong></div></article></div>
+<div class="note warning">Cotality hedonic values and Domain median sale prices are different series and should not be treated as interchangeable.</div></section>
 
-  <section class="view" id="rentals">
-    <div class="section-title"><h2>Rental market</h2><span class="small">Different providers and reference dates — do not combine as one series</span></div>
-    <div class="grid two">
-      <article class="card"><h2>Sydney rents</h2><div class="metric">$835<span style="font-size:15px;letter-spacing:0">/week</span></div><div class="muted">Domain median asking house rent · Sep quarter 2026</div>
-        <div class="statline"><span>House rent · quarter</span><strong class="negative">−0.6% (−$5)</strong></div>
-        <div class="statline"><span>House rent · 12 months</span><strong>+5.7% (+$45)</strong></div>
-        <div class="statline"><span>Median unit rent</span><strong>$780/week</strong></div>
-        <div class="statline"><span>Unit rent · quarter</span><strong>Flat</strong></div>
-        <div class="statline"><span>Vacancy rate · September</span><strong>1.2%</strong></div>
-      </article>
-      <article class="card"><h2>Greater Brisbane rents</h2><div class="metric positive">+7.2%</div><div class="muted">Rent growth over 12 months · supplied figure</div>
-        <div class="statline"><span>Vacancy rate</span><strong>0.9%</strong></div>
-        <div class="note">The supplied narrative describes rents rising while dwelling values fall. Exact provider, geography and reference month for these Brisbane rental figures must be attached before treating them as a verified time series.</div>
-      </article>
-    </div>
-    <div class="section-title"><h2>Sydney — other rental measures</h2></div>
-    <div class="grid two">
-      <article class="card"><h3>SQM Research · week ending 20 Nov 2026</h3>
-        <div class="statline"><span>Combined asking rent</span><strong>$920.84/week</strong></div>
-        <div class="statline"><span>Combined · monthly</span><strong>+0.6%</strong></div>
-        <div class="statline"><span>Combined · annual</span><strong>+3.4%</strong></div>
-        <div class="statline"><span>Houses</span><strong>$1,176.43/week</strong></div>
-        <div class="statline"><span>Units</span><strong>$746.22/week</strong></div>
-        <div class="statline"><span>Vacancy · October</span><strong>1.8%</strong></div>
-        <div class="statline"><span>Vacant rentals</span><strong>13,872</strong></div>
-      </article>
-      <article class="card"><h3>Cotality rent index · to 31 Oct 2026</h3>
-        <div class="statline"><span>Quarterly rent change</span><strong class="negative">−0.4%</strong></div>
-        <div class="statline"><span>Annual house rent growth</span><strong>+4.6%</strong></div>
-        <div class="statline"><span>Annual unit rent growth</span><strong>+3.0%</strong></div>
-        <div class="statline"><span>Gross yield · houses</span><strong>3.1%</strong></div>
-        <div class="statline"><span>Gross yield · units</span><strong>4.5%</strong></div>
-        <div class="statline"><span>Gross yield · all dwellings</span><strong>3.5%</strong></div>
-      </article>
-    </div>
-    <div class="note">Why rent dollar figures differ: Domain reports median asking rents, SQM reports average weekly asking rents, and Cotality tracks an index. The measures should be displayed separately, not averaged together.</div>
-  </section>
+<section class="view" id="rents"><div class="grid two">
+<article class="card"><h2>Sydney rents</h2><div class="metric" id="syd-rent-house">—</div><div class="muted">House asking rent per week</div><div class="statline"><span>Quarterly change</span><strong id="syd-rent-qoq">—</strong></div><div class="statline"><span>Unit rent</span><strong id="syd-rent-unit">—</strong></div><div class="statline"><span>Vacancy</span><strong id="syd-vacancy">—</strong></div></article>
+<article class="card"><h2>Greater Brisbane rents</h2><div class="metric" id="bne-rent-growth">—</div><div class="muted">Annual rent growth · supplied figure</div><div class="statline"><span>Vacancy</span><strong id="bne-vacancy">—</strong></div></article></div>
+<div class="note">Domain median asking rents, SQM average asking rents and Cotality rent indices are different measures; keep them separate.</div></section>
 
-  <section class="view" id="local">
-    <div class="section-title"><h2>Your region — Logan City</h2><span class="small">Different dates and sources from the main HVI comparison</span></div>
-    <div class="grid three">
-      <article class="card"><h3>Logan median house</h3><div class="metric">$950k</div><div class="small">Cotality · August 2026</div></article>
-      <article class="card"><h3>Logan median unit</h3><div class="metric">$680k</div><div class="small">Cotality · August 2026</div></article>
-      <article class="card"><h3>Logan house rent</h3><div class="metric">$650<span style="font-size:14px">/wk</span></div><div class="small">Cotality · August 2026</div></article>
-    </div>
-    <div class="grid two" style="margin-top:14px">
-      <article class="card"><h2>Bethania</h2><div class="metric">$780–800k</div><div class="muted">Approximate suburb median · mid-2026</div><div class="small">CoreLogic via YIP, as supplied</div></article>
-      <article class="card"><h2>Edens Landing</h2><div class="metric">$855k</div><div class="muted">Approximate suburb median · mid-2026</div><div class="small">CoreLogic via YIP, as supplied</div></article>
-    </div>
-    <div class="note warning">These Logan and suburb figures are intentionally separated from the October Greater Brisbane HVI panel. Their dates, geographies and data providers differ. Confirm the exact suburb metric (median house vs all dwellings) before making property-level comparisons.</div>
-  </section>
+<section class="view" id="local"><div class="grid three">
+<article class="card"><h3>Logan median house</h3><div class="metric" id="logan-house">—</div><div class="small">Cotality · August 2026</div></article>
+<article class="card"><h3>Logan median unit</h3><div class="metric" id="logan-unit">—</div><div class="small">Cotality · August 2026</div></article>
+<article class="card"><h3>Logan house rent</h3><div class="metric" id="logan-rent">—</div><div class="small">Per week · August 2026</div></article></div>
+<div class="grid two" style="margin-top:13px"><article class="card"><h2>Bethania</h2><div class="metric" id="bethania">—</div><div class="muted">Approximate suburb median range · mid-2026</div></article>
+<article class="card"><h2>Edens Landing</h2><div class="metric" id="edens">—</div><div class="muted">Approximate suburb median · mid-2026</div></article></div>
+<div class="note warning">Suburb figures are supplied estimates; confirm property type, date and provider before investment comparisons.</div></section>
 
-  <section class="view" id="outlook">
-    <div class="section-title"><h2>Outlook & rates</h2></div>
-    <div class="grid two">
-      <article class="card"><h2>Interest-rate backdrop</h2><div class="metric">4.85%</div><div class="muted">RBA cash rate target · from 3 November 2026</div><div class="statline"><span>Next RBA decision</span><strong>8 December 2026</strong></div></article>
-      <article class="card"><h2>Market outlook</h2><p>Forecasts in the supplied brief suggest a further decline in Brisbane values, with a potential market bottom in the second half of 2027.</p><p class="small">Forecast provider, publication date, scenario assumptions and confidence range must be linked before this is treated as a sourced forecast.</p></article>
-    </div>
-    <div class="section-title"><h2>Source register</h2><span class="small">Open source links to inspect underlying releases</span></div>
-    <article class="card"><div class="source-list" id="sources"></div></article>
-    <div class="note warning"><strong>Data quality note:</strong> this first build uses the values supplied in the brief. Headline HVI, Domain Sydney rent and RBA cash-rate figures have been cross-checked against accessible sources. Auction, Logan/suburb, forecast, SQM and some historical/stratified measures remain pending exact-source reconciliation. The report should not be treated as investment advice.</div>
-  </section>
-</main>
-<footer>Prototype dashboard · Data cut-off: 31 October 2026 unless otherwise labelled. All figures are nominal Australian dollars. Sources and dates should be reviewed before decisions or publication.</footer>
+<section class="view" id="sources"><div class="grid two"><article class="card"><h2>RBA cash rate</h2><div class="metric" id="cash-rate">—</div><div class="muted" id="cash-date">—</div><div class="statline"><span>Next meeting</span><strong id="next-meeting">—</strong></div></article>
+<article class="card"><h2>Outlook</h2><p>Forecasts and market-bottom estimates in the supplied brief remain unverified pending exact source, publication date and assumptions.</p><p class="small">This dashboard is a research aid, not personal financial advice.</p></article></div>
+<div class="section-title"><h2>Source register</h2></div><article class="card" id="source-list">Loading sources…</article>
+<div class="note warning">Some auction, Logan/suburb, forecast, SQM and historical measures remain pending exact-source reconciliation.</div></section>
+<div class="note" id="load-status" role="status">Loading data file…</div></main>
+<footer>Prototype dashboard · Values are nominal AUD unless stated. Review source dates and definitions before relying on any figure.</footer>
 <script>
-const DATA_URL = "data/market-data.json";
-const $ = (s,root=document)=>root.querySelector(s);
-const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
-function money(n){return new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n)}
-function drawPeak(){
- const rows=[["Sydney",-10.1,"red","peak Feb 2026"],["Brisbane (Greater Brisbane)",-8.3,"red","peak May 2026"],["National",-6.7,"","peak Mar 2026"]];
- $("#peak-chart").innerHTML=rows.map(([name,v,c,note])=>`<div class="bar-row"><div><strong>${name}</strong><div class="small">${note}</div></div><div class="track"><div class="bar ${c}" style="width:${Math.abs(v)/12*100}%"></div></div><div class="value negative">${v.toFixed(1)}%</div></div>`).join("");
-}
-function showSources(){
- const sources=[
- ["Cotality HVI — November 2026 PDF","https://discover.cotality.com/hubfs/COTALITY%20HVI%20NOV%202026%20FINAL.pdf","Headline index figures and median dwelling values","Verified for headline HVI figures"],
- ["Domain Rental Report — September 2026","https://www.domain.com.au/research/rental-report/september-2026/","Sydney asking rents and vacancy","Verified"],
- ["Domain House Price Report — September 2026","https://www.domain.com.au/research/house-price-report/september-2026/","Sydney house and unit median prices","Verified; distinct series"],
- ["RBA decision — 3 November 2026","https://www.rba.gov.au/media-releases/2026/mr-26-30.html","Cash rate target 4.85%","Verified"],
- ["SQM Research","https://sqmresearch.com.au/","Weekly asking rents and vacancy","Exact archived week pending"],
- ["My Housing Market","https://www.myhousingmarket.com.au/","Brisbane weekly auction clearance","Exact weekly result pending"]
+const DATA_URL="data/market-data.json", $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
+const pct=n=>(n>0?"+":"")+Number(n).toFixed(1)+"%";
+const put=(id,v)=>{if($(id))$(id).textContent=v;};
+let dataset=null;
+function render(d){
+ dataset=d;const s=d.markets.Sydney,b=d.markets["Brisbane (Greater Brisbane)"],l=d.logans,r=d.rates;
+ const vals=[
+ ["syd-peak",pct(s.fall_from_peak)],["syd-peak-month",s.peak_month],["syd-monthly",pct(s.monthly)],["syd-quarterly",pct(s.quarterly)],["syd-annual",pct(s.annual)],["syd-median",money(s.median_dwelling)],
+ ["bne-peak",pct(b.fall_from_peak)],["bne-peak-month",b.peak_month],["bne-monthly",pct(b.monthly)],["bne-quarterly",pct(b.quarterly)],["bne-annual",pct(b.annual)],["bne-median",money(b.median_dwelling)],
+ ["syd-peak-table",s.peak_month],["bne-peak-table",b.peak_month],["syd-fall-table",pct(s.fall_from_peak)],["bne-fall-table",pct(b.fall_from_peak)],["syd-year-table",pct(s.annual)],["bne-year-table",pct(b.annual)],["syd-sales",pct(s.sales_yoy)],["bne-sales",pct(b.sales_yoy)],
+ ["syd-house-change",pct(s.house_annual)],["syd-unit-change",pct(s.unit_annual)],["syd-house-median",money(s.median_house)],["bne-house-change",pct(b.house_annual)],["bne-unit-change",pct(b.unit_annual)],["bne-house-median",money(b.median_house)],["bne-unit-median",money(b.median_unit)],
+ ["syd-rent-house",money(s.rent_house)+"/week"],["syd-rent-qoq",pct(s.rent_house_qoq)],["syd-rent-unit",money(s.rent_unit)+"/week"],["syd-vacancy",s.vacancy+"%"],["bne-rent-growth",pct(b.rent_growth_annual)],["bne-vacancy",b.vacancy+"%"],
+ ["logan-house",money(l.logan_house)],["logan-unit",money(l.logan_unit)],["logan-rent",money(l.logan_house_rent)+"/wk"],["bethania",money(l.bethania_range[0])+"–"+money(l.bethania_range[1])],["edens",money(l.edens_landing)],
+ ["cash-rate",Number(r.cash_rate).toFixed(2)+"%"],["cash-date","Effective "+r.effective_date],["next-meeting",r.next_meeting],["dataset-date","Data as at "+d.as_of]
  ];
- $("#sources").innerHTML=sources.map(([n,u,d,s])=>`<div class="source"><a href="${u}" target="_blank" rel="noopener">${n} ↗</a><div class="small">${d}</div><div class="badge ${s.includes("pending")?"pending":""}">${s}</div></div>`).join("");
+ vals.forEach(([id,v])=>put(id,v));
+ const peaks=[s,b,d.markets.National];
+ $("peak-chart").innerHTML=peaks.map(x=>`<div class="bar-row"><strong>${x.label}</strong><div class="track"><div class="bar" style="width:${Math.min(100,Math.abs(x.fall_from_peak)/12*100)}%"></div></div><strong class="negative">${pct(x.fall_from_peak)}</strong></div>`).join("");
+ $("source-list").innerHTML=d.sources.map(x=>`<div class="source"><a href="${x.url}" target="_blank" rel="noopener">${x.name} ↗</a><div class="small">${x.covers}</div><div class="small">${x.status}</div></div>`).join("");
+ put("load-status","Dataset loaded successfully from data/market-data.json.");
 }
-function exportCSV(){
- const rows=[["Measure","Sydney","Greater Brisbane","Notes"],
- ["Peak month","February 2026","May 2026","Cotality HVI / supplied brief"],
- ["Fall from peak","-10.1%","-8.3%","To 31 Oct 2026"],
- ["October change","-1.6%","-2.0%","Cotality HVI"],
- ["3-month change","-4.7%","-6.1%","Cotality HVI"],
- ["12-month change","-9.4%","+0.4%","Cotality HVI"],
- ["Median dwelling value","1178959","1018401","AUD; Cotality HVI"],
- ["Median house value","1661167","1111530","Sydney Domain; Brisbane supplied source"],
- ["House change 12m","-10.8%","-0.2%","Supplied brief"],
- ["Unit change 12m","-5.6%","+3.4%","Supplied brief"],
- ["Auction clearance","43.6%","~21%","Different providers and reporting windows"]];
- const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="sydney-vs-brisbane-comparison.csv";a.click();URL.revokeObjectURL(a.href);
-}
-function reset(){ $$(".tab").forEach((b,i)=>b.setAttribute("aria-selected",i===0?"true":"false"));$$(".view").forEach((v,i)=>v.classList.toggle("active",i===0));window.scrollTo({top:0,behavior:"smooth"});}
-$$(".tab").forEach(b=>b.addEventListener("click",()=>{$$(".tab").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));$$(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));}));
-$("#export").addEventListener("click",exportCSV);$("#reset").addEventListener("click",reset);
-drawPeak();showSources();
-</script>
-</body>
-</html>
+async function load(){try{const res=await fetch(DATA_URL,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);render(await res.json());}catch(e){$("load-status").textContent="Could not load data/market-data.json. Check that the data folder and file were uploaded. "+e.message;$("load-status").className="note warning";}}
+function exportCSV(){if(!dataset)return;const s=dataset.markets.Sydney,b=dataset.markets["Brisbane (Greater Brisbane)"];
+ const rows=[["Measure","Sydney","Greater Brisbane"],["Peak month",s.peak_month,b.peak_month],["Fall from peak",pct(s.fall_from_peak),pct(b.fall_from_peak)],["Monthly change",pct(s.monthly),pct(b.monthly)],["Quarterly change",pct(s.quarterly),pct(b.quarterly)],["Annual change",pct(s.annual),pct(b.annual)],["Median dwelling",s.median_dwelling,b.median_dwelling],["Median house",s.median_house,b.median_house],["House annual change",pct(s.house_annual),pct(b.house_annual)],["Unit annual change",pct(s.unit_annual),pct(b.unit_annual)]];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="sydney-brisbane-property-comparison.csv";a.click();URL.revokeObjectURL(a.href);}
+function reset(){$$(".tab").forEach((b,i)=>b.setAttribute("aria-selected",i===0?"true":"false"));$$(".view").forEach((v,i)=>v.classList.toggle("active",i===0));window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));}));
+$("export").addEventListener("click",exportCSV);$("reset").addEventListener("click",reset);load();
+</script></body></html>
