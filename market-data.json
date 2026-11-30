@@ -1,7 +1,7 @@
 {
   "as_of": "2026-10-31",
-  "release": "Cotality Home Value Index \u2014 November 2026 release",
-  "status_note": "Prototype populated from the figures supplied in the brief. Figures marked verified have been cross-checked against accessible primary sources; all other figures remain user-supplied pending source reconciliation.",
+  "release": "Cotality Home Value Index — November 2026 release",
+  "status_note": "Prototype populated from figures supplied in the brief. Figures marked verified have been cross-checked against accessible primary sources; all other figures remain user-supplied pending source reconciliation.",
   "markets": {
     "Sydney": {
       "label": "Sydney",
@@ -16,7 +16,7 @@
       "unit_annual": -5.6,
       "sales_yoy": -30,
       "auction_clearance": 43.6,
-      "auction_note": "Preliminary; Cotality, weekend 28\u201329 November 2026",
+      "auction_note": "Preliminary; Cotality, weekend 28–29 November 2026",
       "rent_house": 835,
       "rent_house_qoq": -0.6,
       "rent_unit": 780,
@@ -64,25 +64,25 @@
   },
   "sources": [
     {
-      "name": "Cotality Home Value Index \u2014 November 2026 PDF",
+      "name": "Cotality Home Value Index — November 2026 PDF",
       "url": "https://discover.cotality.com/hubfs/COTALITY%20HVI%20NOV%202026%20FINAL.pdf",
       "covers": "October 2026 Sydney, Brisbane, national index results and median dwelling values",
       "status": "Verified for headline HVI figures"
     },
     {
-      "name": "Domain Rental Report \u2014 September 2026",
+      "name": "Domain Rental Report — September 2026",
       "url": "https://www.domain.com.au/research/rental-report/september-2026/",
       "covers": "Sydney median asking rents and September vacancy rate",
       "status": "Verified"
     },
     {
-      "name": "Domain House Price Report \u2014 September 2026",
+      "name": "Domain House Price Report — September 2026",
       "url": "https://www.domain.com.au/research/house-price-report/september-2026/",
       "covers": "Sydney median house and unit prices",
       "status": "Verified; note report's annual/peak comparisons differ from some supplied narrative figures"
     },
     {
-      "name": "RBA Monetary Policy Decision \u2014 3 November 2026",
+      "name": "RBA Monetary Policy Decision — 3 November 2026",
       "url": "https://www.rba.gov.au/media-releases/2026/mr-26-30.html",
       "covers": "Cash rate target of 4.85%",
       "status": "Verified"
