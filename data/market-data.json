@@ -1,20 +1,20 @@
 {
-  "as_of": "2026-10-31",
-  "release": "Cotality Home Value Index — November 2026 release",
+  "as_of": "2026-11-30",
+  "release": "Cotality Home Value Index — December 2026 release",
   "status_note": "Prototype populated from figures supplied in the brief. Figures marked verified have been cross-checked against accessible primary sources; all other figures remain user-supplied pending source reconciliation.",
   "markets": {
     "Sydney": {
       "label": "Sydney",
       "peak_month": "February 2026",
-      "fall_from_peak": -10.1,
-      "monthly": -1.6,
-      "quarterly": -4.7,
-      "annual": -9.4,
-      "median_dwelling": 1178959,
+      "fall_from_peak": -11.9,
+      "monthly": -2,
+      "quarterly": -5.2,
+      "annual": -11.7,
+      "median_dwelling": 1153298,
       "median_house": 1661167,
       "house_annual": -10.8,
       "unit_annual": -5.6,
-      "sales_yoy": -30,
+      "sales_yoy": -32,
       "auction_clearance": 43.6,
       "auction_note": "Preliminary; Cotality, weekend 28–29 November 2026",
       "rent_house": 835,
@@ -25,16 +25,16 @@
     "Brisbane (Greater Brisbane)": {
       "label": "Brisbane (Greater Brisbane)",
       "peak_month": "May 2026",
-      "fall_from_peak": -8.3,
-      "monthly": -2.0,
-      "quarterly": -6.1,
-      "annual": 0.4,
-      "median_dwelling": 1018401,
+      "fall_from_peak": -11.7,
+      "monthly": -3,
+      "quarterly": -7.5,
+      "annual": -5.1,
+      "median_dwelling": 980865,
       "median_house": 1111530,
       "median_unit": 811084,
       "house_annual": -0.2,
       "unit_annual": 3.4,
-      "sales_yoy": -29,
+      "sales_yoy": -37,
       "auction_clearance": 21,
       "auction_note": "Approximate; My Housing Market, week to 28 November 2026",
       "rent_growth_annual": 7.2,
@@ -42,9 +42,9 @@
     },
     "National": {
       "label": "National",
-      "peak_month": "March 2026",
-      "fall_from_peak": -6.7,
-      "monthly": -1.2
+      "peak_month": "April 2026",
+      "fall_from_peak": -8.5,
+      "monthly": -1.7
     }
   },
   "logans": {
@@ -66,9 +66,9 @@
   },
   "sources": [
     {
-      "name": "Cotality Home Value Index — November 2026 PDF",
-      "url": "https://discover.cotality.com/hubfs/COTALITY%20HVI%20NOV%202026%20FINAL.pdf",
-      "covers": "October 2026 Sydney, Brisbane, national index results and median dwelling values",
+      "name": "Cotality Home Value Index — December 2026 PDF",
+      "url": "https://discover.cotality.com/hubfs/Article-Reports/COTALITY%20HVI%20DEC%202026%20FINAL.pdf",
+      "covers": "November 2026 Sydney, Brisbane and national index results and median dwelling values; data as at 30 November 2026",
       "status": "Verified for headline HVI figures"
     },
     {
