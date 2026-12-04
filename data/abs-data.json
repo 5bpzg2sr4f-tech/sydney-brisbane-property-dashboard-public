@@ -1,0 +1,31 @@
+{
+  "dataset": "ABS Total Value of Dwellings",
+  "reference_period": "September quarter 2026",
+  "released": "2026-12-01",
+  "frequency": "Quarterly",
+  "geographic_level": "State and territory",
+  "unit": "AUD",
+  "measure": "Mean price of residential dwellings",
+  "preliminary_note": "September quarter 2026 estimates are preliminary and may be revised.",
+  "regions": {
+    "NSW": {
+      "label": "New South Wales",
+      "values": {
+        "2026-Q1": 1348700,
+        "2026-Q2": 1291600,
+        "2026-Q3": 1237100
+      }
+    },
+    "QLD": {
+      "label": "Queensland",
+      "values": {
+        "2026-Q1": 1117900,
+        "2026-Q2": 1115500,
+        "2026-Q3": 1073700
+      }
+    }
+  },
+  "source": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/sep-quarter-2026",
+  "source_label": "Australian Bureau of Statistics — Total Value of Dwellings, September Quarter 2026",
+  "last_updated": "2026-12-04"
+}
