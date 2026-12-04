@@ -26,7 +26,7 @@ footer{max-width:1100px;margin:auto;padding:0 16px 28px;color:var(--muted);font-
 <header><div class="kicker">Australian residential property · Market monitor</div><h1>Sydney vs Brisbane<br>Property Market</h1>
 <p class="sub">Values, rents, Logan suburbs and investment-market context.</p><div class="meta">Data cut-off: 31 October 2026 · Cotality HVI November 2026 · Greater Brisbane</div></header>
 <main><div class="toolbar"><nav class="tabs" aria-label="Dashboard sections">
-<button class="tab" aria-selected="true" data-view="overview">Overview</button><button class="tab" aria-selected="false" data-view="values">Values</button><button class="tab" aria-selected="false" data-view="rents">Rents</button><button class="tab" aria-selected="false" data-view="local">Logan & suburbs</button><button class="tab" aria-selected="false" data-view="sources">Outlook & sources</button>
+<button class="tab" aria-selected="true" data-view="overview">Overview</button><button class="tab" aria-selected="false" data-view="values">Values</button><button class="tab" aria-selected="false" data-view="abs">ABS data</button><button class="tab" aria-selected="false" data-view="rents">Rents</button><button class="tab" aria-selected="false" data-view="local">Logan & suburbs</button><button class="tab" aria-selected="false" data-view="sources">Outlook & sources</button>
 </nav><div><button class="action" id="export">Export CSV ↓</button> <button class="action" id="reset">Reset view</button></div></div>
 
 <section class="view active" id="overview"><div class="grid two">
@@ -45,6 +45,12 @@ footer{max-width:1100px;margin:auto;padding:0 16px 28px;color:var(--muted);font-
 <article class="card"><h2>Greater Brisbane houses vs units</h2><div class="statline"><span>House change · 12 months</span><strong id="bne-house-change">—</strong></div><div class="statline"><span>Unit change · 12 months</span><strong id="bne-unit-change">—</strong></div><div class="statline"><span>Median house</span><strong id="bne-house-median">—</strong></div><div class="statline"><span>Median unit</span><strong id="bne-unit-median">—</strong></div></article></div>
 <div class="note warning">Cotality hedonic values and Domain median sale prices are different series and should not be treated as interchangeable.</div></section>
 
+<section class="view" id="abs"><div class="section-title"><h2>ABS official dwelling data</h2><span class="small" id="abs-period">Loading ABS data…</span></div>
+<div class="grid two">
+<article class="card"><h2>New South Wales</h2><div class="metric" id="abs-nsw">—</div><div class="muted">Mean dwelling price · state-wide</div><div class="statline"><span>Previous quarter</span><strong id="abs-nsw-prev">—</strong></div><div class="statline"><span>Quarterly change</span><strong id="abs-nsw-change">—</strong></div></article>
+<article class="card"><h2>Queensland</h2><div class="metric" id="abs-qld">—</div><div class="muted">Mean dwelling price · state-wide</div><div class="statline"><span>Previous quarter</span><strong id="abs-qld-prev">—</strong></div><div class="statline"><span>Quarterly change</span><strong id="abs-qld-change">—</strong></div></article></div>
+<div class="note warning">These are ABS state-wide mean dwelling prices, not Sydney or Brisbane median sale prices, and not directly comparable with Cotality's dwelling value index. The latest quarter is preliminary and may be revised.</div>
+<div class="source"><a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/sep-quarter-2026" target="_blank" rel="noopener">Australian Bureau of Statistics — Total Value of Dwellings ↗</a><div class="small">September quarter 2026 · Released 1 December 2026</div></div></section>
 <section class="view" id="rents"><div class="grid two">
 <article class="card"><h2>Sydney rents</h2><div class="metric" id="syd-rent-house">—</div><div class="muted">House asking rent per week</div><div class="statline"><span>Quarterly change</span><strong id="syd-rent-qoq">—</strong></div><div class="statline"><span>Unit rent</span><strong id="syd-rent-unit">—</strong></div><div class="statline"><span>Vacancy</span><strong id="syd-vacancy">—</strong></div></article>
 <article class="card"><h2>Greater Brisbane rents</h2><div class="metric" id="bne-rent-growth">—</div><div class="muted">Annual rent growth · supplied figure</div><div class="statline"><span>Vacancy</span><strong id="bne-vacancy">—</strong></div></article></div>
@@ -87,7 +93,15 @@ function render(d){
  $("source-list").innerHTML=d.sources.map(x=>`<div class="source"><a href="${x.url}" target="_blank" rel="noopener">${x.name} ↗</a><div class="small">${x.covers}</div><div class="small">${x.status}</div></div>`).join("");
  put("load-status","Dataset loaded successfully from data/market-data.json.");
 }
-async function load(){try{const res=await fetch(DATA_URL,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);render(await res.json());}catch(e){$("load-status").textContent="Could not load data/market-data.json. Check that the data folder and file were uploaded. "+e.message;$("load-status").className="note warning";}}
+function renderABS(d){
+ const n=d.regions.NSW.values,q=d.regions.QLD.values;
+ const keys=Object.keys(n).sort(), latest=keys[keys.length-1], previous=keys[keys.length-2];
+ const fmt=v=>money(v), change=(a,b)=>pct((a/b-1)*100);
+ put("abs-period",d.reference_period+" · Released "+d.released);
+ put("abs-nsw",fmt(n[latest]));put("abs-nsw-prev",fmt(n[previous]));put("abs-nsw-change",change(n[latest],n[previous]));
+ put("abs-qld",fmt(q[latest]));put("abs-qld-prev",fmt(q[previous]));put("abs-qld-change",change(q[latest],q[previous]));
+}
+async function load(){try{const [res,absRes]=await Promise.all([fetch(DATA_URL,{cache:"no-store"}),fetch("data/abs-data.json",{cache:"no-store"})]);if(!res.ok)throw Error("Market data HTTP "+res.status);if(!absRes.ok)throw Error("ABS data HTTP "+absRes.status);render(await res.json());renderABS(await absRes.json());}catch(e){$("load-status").textContent="Could not load a dashboard data file. "+e.message;$("load-status").className="note warning";}}
 function exportCSV(){if(!dataset)return;const s=dataset.markets.Sydney,b=dataset.markets["Brisbane (Greater Brisbane)"];
  const rows=[["Measure","Sydney","Greater Brisbane"],["Peak month",s.peak_month,b.peak_month],["Fall from peak",pct(s.fall_from_peak),pct(b.fall_from_peak)],["Monthly change",pct(s.monthly),pct(b.monthly)],["Quarterly change",pct(s.quarterly),pct(b.quarterly)],["Annual change",pct(s.annual),pct(b.annual)],["Median dwelling",s.median_dwelling,b.median_dwelling],["Median house",s.median_house,b.median_house],["House annual change",pct(s.house_annual),pct(b.house_annual)],["Unit annual change",pct(s.unit_annual),pct(b.unit_annual)]];
  const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="sydney-brisbane-property-comparison.csv";a.click();URL.revokeObjectURL(a.href);}
