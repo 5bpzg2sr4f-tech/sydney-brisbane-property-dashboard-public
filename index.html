@@ -31,9 +31,9 @@ footer{max-width:1100px;margin:auto;padding:0 16px 28px;color:var(--muted);font-
 
 <section class="view active" id="overview"><div class="grid two">
 <article class="card"><h2>Sydney</h2><div class="metric negative" id="syd-peak">—</div><div class="muted">Fall from <span id="syd-peak-month">peak</span></div>
-<div class="statline"><span>October change</span><strong id="syd-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="syd-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="syd-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="syd-median">—</strong></div></article>
+<div class="statline"><span id="syd-monthly-label">Monthly change</span><strong id="syd-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="syd-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="syd-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="syd-median">—</strong></div></article>
 <article class="card"><h2>Greater Brisbane</h2><div class="metric negative" id="bne-peak">—</div><div class="muted">Fall from <span id="bne-peak-month">peak</span></div>
-<div class="statline"><span>October change</span><strong id="bne-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="bne-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="bne-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="bne-median">—</strong></div></article></div>
+<div class="statline"><span id="bne-monthly-label">Monthly change</span><strong id="bne-monthly">—</strong></div><div class="statline"><span>3 months</span><strong id="bne-quarterly">—</strong></div><div class="statline"><span>12 months</span><strong id="bne-annual">—</strong></div><div class="statline"><span>Median dwelling value</span><strong id="bne-median">—</strong></div></article></div>
 <div class="section-title"><h2>Headline comparison</h2><span class="small" id="dataset-date">Loading dataset…</span></div>
 <article class="card table-wrap"><table><thead><tr><th>Measure</th><th>Sydney</th><th>Greater Brisbane</th></tr></thead><tbody>
 <tr><td>Peak month</td><td id="syd-peak-table">—</td><td id="bne-peak-table">—</td></tr><tr><td>Fall from peak</td><td id="syd-fall-table">—</td><td id="bne-fall-table">—</td></tr><tr><td>Annual change</td><td id="syd-year-table">—</td><td id="bne-year-table">—</td></tr><tr><td>Sales vs year ago</td><td id="syd-sales">—</td><td id="bne-sales">—</td></tr></tbody></table>
@@ -78,7 +78,12 @@ const put=(id,v)=>{if($(id))$(id).textContent=v;};
 let dataset=null;
 function render(d){
  dataset=d;const s=d.markets.Sydney,b=d.markets["Brisbane (Greater Brisbane)"],l=d.logans,r=d.rates;
+ const asOf = typeof d.as_of === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.as_of) ? new Date(d.as_of) : null;
+ const monthlyLabel = asOf && !Number.isNaN(asOf.getTime())
+   ? new Intl.DateTimeFormat("en-AU", {month:"long", timeZone:"UTC"}).format(asOf) + " change"
+   : "Monthly change";
  const vals=[
+ ["syd-monthly-label",monthlyLabel],["bne-monthly-label",monthlyLabel],
  ["syd-peak",pct(s.fall_from_peak)],["syd-peak-month",s.peak_month],["syd-monthly",pct(s.monthly)],["syd-quarterly",pct(s.quarterly)],["syd-annual",pct(s.annual)],["syd-median",money(s.median_dwelling)],
  ["bne-peak",pct(b.fall_from_peak)],["bne-peak-month",b.peak_month],["bne-monthly",pct(b.monthly)],["bne-quarterly",pct(b.quarterly)],["bne-annual",pct(b.annual)],["bne-median",money(b.median_dwelling)],
  ["syd-peak-table",s.peak_month],["bne-peak-table",b.peak_month],["syd-fall-table",pct(s.fall_from_peak)],["bne-fall-table",pct(b.fall_from_peak)],["syd-year-table",pct(s.annual)],["bne-year-table",pct(b.annual)],["syd-sales",pct(s.sales_yoy)],["bne-sales",pct(b.sales_yoy)],
