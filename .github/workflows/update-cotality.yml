@@ -2,12 +2,13 @@ name: Update Cotality property figures
 
 on:
   schedule:
-    - cron: "0 21 1-5 * *"
+    - cron: "17 2 1-10,15,22 * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency: property-data
 jobs:
   update-cotality:
     runs-on: ubuntu-latest
@@ -23,17 +24,28 @@ jobs:
       - name: Install PDF reader
         run: pip install requests pypdf
 
+      - name: Refresh ABS quarterly state prices
+        id: abs
+        continue-on-error: true
+        run: python scripts/update_abs.py
+
       - name: Check for the latest Cotality report
+        id: hvi
+        continue-on-error: true
         run: python scripts/update_cotality.py
 
       - name: Save updated figures
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/market-data.json
+          git add data/market-data.json data/abs-data.json
           if git diff --cached --quiet; then
             echo "No newer Cotality data to save."
           else
             git commit -m "Update monthly Cotality property figures"
             git push
           fi
+
+      - name: Flag failed sources after saving independent updates
+        if: steps.abs.outcome == 'failure' || steps.hvi.outcome == 'failure'
+        run: exit 1
