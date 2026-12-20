@@ -71,7 +71,7 @@ header{background:linear-gradient(120deg,#102536,#23536b)}main{max-width:1280px}
 <div class="note" id="load-status" role="status">Loading data file…</div></main>
 <footer>Prototype dashboard · Values are nominal AUD unless stated. Review source dates and definitions before relying on any figure.</footer>
 <script>
-const DATA_URL="data/market-data.json", $=id=>document.getElementById(id), $=q=>document.querySelectorAll(q);
+const DATA_URL="data/market-data.json", $=id=>document.getElementById(id), selectAll=q=>document.querySelectorAll(q);
 const money=n=>n==null?"Not available":new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n);
 const pct=n=>n==null?"Not available":(n>0?"+":"")+Number(n).toFixed(1)+"%";
 const put=(id,v)=>{if($(id))$(id).textContent=v;};
@@ -92,7 +92,7 @@ function render(d){
  ["logan-house",money(l.logan_house)],["logan-unit",money(l.logan_unit)],["logan-rent",money(l.logan_house_rent)+"/wk"],["bethania",money(l.bethania_range[0])+"–"+money(l.bethania_range[1])],["edens",money(l.edens_landing)],
  ["cash-rate",Number(r.cash_rate).toFixed(2)+"%"],["cash-date","Effective "+r.effective_date],["next-meeting",r.next_meeting && r.next_meeting>=new Date().toISOString().slice(0,10)?r.next_meeting:"Awaiting updated calendar"],["dataset-date","Data as at "+d.as_of]
  ];
- vals.forEach(([id,v])=>put(id,v));put("premium",b.median_dwelling>0?pct((s.median_dwelling/b.median_dwelling-1)*100):"—");put("logan-yield",l.logan_house>0?pct(l.logan_house_rent*52/l.logan_house):"—");put("overview-rate",Number(r.cash_rate).toFixed(2)+"%");put("rate-check","Last checked: "+(r.last_checked||"Unknown"));
+ vals.forEach(([id,v])=>put(id,v));put("premium",b.median_dwelling>0?pct((s.median_dwelling/b.median_dwelling-1)*100):"—");put("logan-yield",l.logan_house>0?(l.logan_house_rent*5200/l.logan_house).toFixed(2)+"%":"—");put("overview-rate",Number(r.cash_rate).toFixed(2)+"%");put("rate-check","Last checked: "+(r.last_checked||"Unknown"));
  const peaks=[s,b,d.markets.National];
  $("peak-chart").innerHTML=peaks.map(x=>`<div class="bar-row"><strong>${x.label}</strong><div class="track"><div class="bar" style="width:${Math.min(100,Math.abs(x.fall_from_peak)/12*100)}%"></div></div><strong class="negative">${pct(x.fall_from_peak)}</strong></div>`).join("");
  $("source-list").innerHTML=d.sources.map(x=>`<div class="source"><a href="${x.url}" target="_blank" rel="noopener">${x.name} ↗</a><div class="small">${x.covers}</div><div class="small">${x.status}</div></div>`).join("");
@@ -110,7 +110,7 @@ async function load(){try{const [res,absRes]=await Promise.all([fetch(DATA_URL,{
 function exportCSV(){if(!dataset)return;const s=dataset.markets.Sydney,b=dataset.markets["Brisbane (Greater Brisbane)"];
  const rows=[["Measure","Sydney","Greater Brisbane"],["Peak month",s.peak_month,b.peak_month],["Fall from peak",pct(s.fall_from_peak),pct(b.fall_from_peak)],["Monthly change",pct(s.monthly),pct(b.monthly)],["Quarterly change",pct(s.quarterly),pct(b.quarterly)],["Annual change",pct(s.annual),pct(b.annual)],["Median dwelling",s.median_dwelling,b.median_dwelling],["Median house",s.median_house,b.median_house],["House annual change",pct(s.house_annual),pct(b.house_annual)],["Unit annual change",pct(s.unit_annual),pct(b.unit_annual)]];
  const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="sydney-brisbane-property-comparison.csv";a.click();URL.revokeObjectURL(a.href);}
-function reset(){$$(".tab").forEach((b,i)=>b.setAttribute("aria-selected",i===0?"true":"false"));$$(".view").forEach((v,i)=>v.classList.toggle("active",i===0));window.scrollTo({top:0,behavior:"smooth"});}
+function reset(){selectAll(".tab").forEach((b,i)=>b.setAttribute("aria-selected",i===0?"true":"false"));selectAll(".view").forEach((v,i)=>v.classList.toggle("active",i===0));window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));}));
 $("export").addEventListener("click",exportCSV);$("reset").addEventListener("click",reset);load();
 </script></body></html>
