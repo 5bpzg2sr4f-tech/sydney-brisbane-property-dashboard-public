@@ -9,7 +9,10 @@ import requests
 from pypdf import PdfReader
 
 BASE = "https://discover.cotality.com/hubfs"
-today = date.today()
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+today = datetime.now(ZoneInfo("Australia/Sydney")).date()
+expected = today.replace(day=1)-timedelta(days=1)
 month = today.strftime("%B").upper()
 year = today.year
 filename = f"COTALITY HVI {month} {year} FINAL.pdf"
@@ -42,6 +45,7 @@ tmp = Path("/tmp/cotality-hvi.pdf")
 tmp.write_bytes(pdf_bytes)
 reader = PdfReader(str(tmp))
 text = "\n".join(page.extract_text() or "" for page in reader.pages)
+text = text.replace("−","-").replace("–","-").replace("+","")
 flat = re.sub(r"\s+", " ", text)
 
 date_match = re.search(r"Index results as at\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})", flat, re.I)
@@ -89,15 +93,21 @@ national_fall, national_peak = peak_values("National")
 path = Path("data/market-data.json")
 data = json.loads(path.read_text(encoding="utf-8"))
 old_as_of = datetime.strptime(data.get("as_of", "1900-01-01"), "%Y-%m-%d").date()
-if as_of > today:
-    raise RuntimeError("Report date is in the future; refusing to update.")
+if as_of != expected:
+    raise RuntimeError("Report period does not match last month; refusing to update.")
 for row in (sydney, brisbane, national):
     if not 10000 <= row["median_dwelling"] <= 10000000 or any(abs(row[k]) > 100 for k in ("monthly", "quarterly", "annual")):
         raise RuntimeError("Implausible HVI values; refusing to update.")
+for fall, peak in [(syd_fall,syd_peak),(bne_fall,bne_peak),(national_fall,national_peak)]:
+    if not -100 < fall <= 0 or datetime.strptime(peak,"%B %Y").date()>as_of:
+        raise ValueError("Unexpected peak")
 if as_of <= old_as_of:
     print(f"Dashboard already has {data.get('as_of')}; report is {as_of}. No change.")
     sys.exit(0)
 
+data.setdefault("history", {})[old_as_of.isoformat()] = [
+    data["markets"][city]["median_dwelling"] for city in ("Sydney","Brisbane (Greater Brisbane)")
+]
 data["as_of"] = as_of.isoformat()
 data["release"] = f"Cotality Home Value Index — {today.strftime('%B %Y')} release"
 
@@ -116,6 +126,7 @@ data["markets"]["National"]["peak_month"] = national_peak
 # Sales changes are optional in the report narrative; update only if present.
 for region, key in [("Sydney", "Sydney"), ("Brisbane", "Brisbane (Greater Brisbane)")]:
     sales = re.search(rf"Sales across {region}\s+were\s+(\d+)%\s+lower than a year ago", flat, re.I)
+    data["markets"][key]["sales_yoy"] = None
     if sales:
         data["markets"][key]["sales_yoy"] = -int(sales.group(1))
 
