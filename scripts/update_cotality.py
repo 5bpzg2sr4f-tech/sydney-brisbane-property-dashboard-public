@@ -13,7 +13,10 @@ today = date.today()
 month = today.strftime("%B").upper()
 year = today.year
 filename = f"COTALITY HVI {month} {year} FINAL.pdf"
+short_filename = f"COTALITY HVI {today.strftime('%b').upper()} {year} FINAL.pdf"
 candidates = [
+    f"{BASE}/Article-Reports/{quote(short_filename)}",
+    f"{BASE}/{quote(short_filename)}",
     f"{BASE}/Article-Reports/{quote(filename)}",
     f"{BASE}/{quote(filename)}",
 ]
@@ -33,7 +36,7 @@ for url in candidates:
 
 if not pdf_bytes:
     print("No current-month Cotality HVI PDF found yet. No dashboard data changed.")
-    sys.exit(0)
+    sys.exit(1)
 
 tmp = Path("/tmp/cotality-hvi.pdf")
 tmp.write_bytes(pdf_bytes)
@@ -86,6 +89,11 @@ national_fall, national_peak = peak_values("National")
 path = Path("data/market-data.json")
 data = json.loads(path.read_text(encoding="utf-8"))
 old_as_of = datetime.strptime(data.get("as_of", "1900-01-01"), "%Y-%m-%d").date()
+if as_of > today:
+    raise RuntimeError("Report date is in the future; refusing to update.")
+for row in (sydney, brisbane, national):
+    if not 10000 <= row["median_dwelling"] <= 10000000 or any(abs(row[k]) > 100 for k in ("monthly", "quarterly", "annual")):
+        raise RuntimeError("Implausible HVI values; refusing to update.")
 if as_of <= old_as_of:
     print(f"Dashboard already has {data.get('as_of')}; report is {as_of}. No change.")
     sys.exit(0)
